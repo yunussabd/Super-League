@@ -1,6 +1,6 @@
 contourpy==1.4.0
 cycler==0.12.1
-fonttools==4.68.0
+fonttools==4.69.1
 formulaic==1.2.2
 interface_meta==2.0.1
 kiwisolver==1.5.1
