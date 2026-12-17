@@ -11,9 +11,11 @@ data/private/. src/dixon_coles.py reads data/private/matches_xg.csv when it
 exists, and then runs the goals + xG version.
 
 Usage:
-    python src/merge_xg.py
+    python src/merge_xg.py                                # FootyStats files
+    python src/merge_xg.py --folder data/raw/apifootball  # files from src/fetch_apifootball.py
 """
 
+import argparse
 import sys
 import unicodedata
 from pathlib import Path
@@ -94,8 +96,8 @@ def read_footystats(folder):
     """All FootyStats match files in the folder as one table with our column names."""
     files = sorted(folder.glob("*.csv"))
     if not files:
-        raise FileNotFoundError(f"No CSV files in {folder}. Download the FootyStats Süper Lig "
-                                "Matches CSVs first (see README, section 'xG data').")
+        raise FileNotFoundError(f"No CSV files in {folder}. Get the xG files first "
+                                "(see README, section 'xG data').")
     tables = []
     for path in files:
         raw = pd.read_csv(path)
@@ -176,8 +178,12 @@ def print_report(merged, report):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Join per-match xG onto matches.csv")
+    parser.add_argument("--folder", type=Path, default=FOOTYSTATS_DIR,
+                        help="folder with the xG CSVs (default: data/raw/footystats)")
+    folder = parser.parse_args().folder
     matches = pd.read_csv(MATCHES, parse_dates=["date"])
-    fs = read_footystats(FOOTYSTATS_DIR)
+    fs = read_footystats(folder if folder.is_absolute() else ROOT / folder)
     merged, report = merge_xg(matches, fs)
     print_report(merged, report)
     OUT.parent.mkdir(parents=True, exist_ok=True)

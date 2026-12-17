@@ -25,4 +25,5 @@ desktop.ini
 
 # Licensed or private data: keep locally, never publish
 data/raw/footystats/
+data/raw/apifootball/
 data/private/

@@ -118,6 +118,15 @@ class TestNoLeakage(unittest.TestCase):
         after = forecast_season(changed, "2022/23", xi=0.002, extra="sot").set_index("match_id")
         pd.testing.assert_frame_equal(before, after)
 
+    def test_extra_input_needs_enough_history(self):
+        df, _, _ = simulated_league()
+        df.loc[df.season == "2021/22", ["home_sot", "away_sot"]] = np.nan   # no history at all
+        f = forecast_season(df, "2022/23", xi=0.0, extra="sot", min_extra=10_000)
+        np.testing.assert_allclose(f.extra_lam, f.lam)                       # falls back to goals
+        np.testing.assert_allclose(f.conversion, 1.0)
+        g = forecast_season(df, "2022/23", xi=0.0, extra="sot", min_extra=1)
+        self.assertGreater(np.abs(g.extra_lam - g.lam).max(), 0)             # uses shots once possible
+
     def test_every_season_match_is_forecast(self):
         df, _, _ = simulated_league()
         f = forecast_season(df, "2022/23", xi=0.0)

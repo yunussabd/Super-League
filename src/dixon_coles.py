@@ -23,7 +23,9 @@ Versions (the second independent variable of the project)
                      lam = (1 - w) * lam_goals + w * conversion * lam_shots_on_target
   goals + xG     the same blend with expected goals. It only runs when
                  data/private/matches_xg.csv exists (built by src/merge_xg.py from
-                 the FootyStats files); that data is licensed and kept locally (see README).
+                 FootyStats or API-Football files); that data is licensed and kept
+                 locally (see README). Rounds with fewer than MIN_EXTRA past matches
+                 with xG (the free API-Football plan starts in 2022/23) use goals.
 
 The decay xi and the blend weight w are tuned with the same rolling origin as Elo:
 predict 2022/23 from 2021/22, predict 2023/24 from 2021/22-2022/23, and so on.
@@ -57,6 +59,7 @@ OUT = Path("results")
 TEST_SEASON = "2025/26"
 MAX_GOALS = 10      # score grid 0..10 for each team; more than 10 goals never happens
 SEED = 42
+MIN_EXTRA = 100     # past matches with shots on target / xG needed before that input is used
 
 # settings to try (grid search)
 XI = [0.0, 0.001, 0.002, 0.003, 0.005, 0.0075, 0.01, 0.015]   # time decay per day (0.002 -> half-life of about 1 year)
@@ -182,12 +185,13 @@ def rounds(dates):
     return dates.dt.to_period("W-SUN").dt.start_time
 
 
-def forecast_season(df, season, xi, extra=None):
+def forecast_season(df, season, xi, extra=None, min_extra=MIN_EXTRA):
     """Expected goals (and expected extra counts) for every match of one season.
 
     Before each round the models are fitted on all matches played before that round.
     Returns a DataFrame with match_id, lam, mu, rho and, with `extra`, the expected
-    extra counts and the goals-per-extra conversion rate.
+    extra counts and the goals-per-extra conversion rate. While fewer than `min_extra`
+    past matches have the extra input, the goals forecast is used in its place.
     """
     cur = df[df.season == season]
     prev_season = max(s for s in df.season.unique() if s < season)
@@ -198,16 +202,20 @@ def forecast_season(df, season, xi, extra=None):
         past = df[df.date < start]
         g = fit(past, "home_goals", "away_goals", xi=xi, as_of=start)
         g_new = newcomer_strength(g, prev_teams, cur_teams)
-        if extra:
+        # too little history for the extra input (e.g. xG only from 2022/23 on): use goals instead
+        use_extra = extra and past[list(INPUTS[extra])].notna().all(axis=1).sum() >= min_extra
+        if use_extra:
             e = fit(past, *INPUTS[extra], xi=xi, as_of=start, low_score=False)
             e_new = newcomer_strength(e, prev_teams, cur_teams)
             conversion = g["rate"] / e["rate"]
         for m in games.itertuples(index=False):
             lam, mu = expected(g, m.home, m.away, g_new)
             row = {"match_id": m.match_id, "lam": lam, "mu": mu, "rho": g["rho"]}
-            if extra:
+            if use_extra:
                 el, em = expected(e, m.home, m.away, e_new)
                 row.update({"extra_lam": el, "extra_mu": em, "conversion": conversion})
+            elif extra:
+                row.update({"extra_lam": lam, "extra_mu": mu, "conversion": 1.0})
             out.append(row)
     return pd.DataFrame(out)
 
