@@ -14,8 +14,24 @@ Literature, methods and variables: [`docs/midterm_revisions.md`](docs/midterm_re
 | 1 | Load and clean the data | `src/load_data.py` | Done |
 | 2 | Data checks and descriptive statistics | `src/data_checks.py`, `src/descriptive.py` | Done |
 | 3 | Model A: Elo ratings + ordered logit | `src/elo.py` | First version |
-| 4 | Model B: Dixon–Coles goals model with shots on target and xG | – | Next |
+| 4 | Model B: Dixon–Coles goals model with shots on target and xG | `src/dixon_coles.py` | First version (goals and goals + shots on target; xG once merged) |
 | 5 | Model C: odds and model combined; final test on 2025/26 | – | Planned |
+
+### Model B in short
+
+`src/dixon_coles.py` fits attack and defence strengths, home advantage and the low-score correction by weighted maximum likelihood, refitted before every round (calendar week) on earlier matches only. The time decay is tuned by grid search. The goals + shots on target version fits the same model to shots on target, converts expected shots on target to goals with the league's conversion rate, and blends them with the goals model at a tuned weight. The goals + xG version uses the same blend and runs automatically once `home_xg` and `away_xg` columns are in `data/processed/matches.csv`.
+
+Validation RPS on 2022/23–2024/25 (1,007 matches, lower is better):
+
+| Method | RPS |
+| --- | --- |
+| Bookmaker (Bet365) | 0.1891 |
+| Model A: Elo | 0.1959 |
+| Model B: goals + shots on target | 0.1974 |
+| Model B: goals only | 0.1999 |
+| Naive | 0.2277 |
+
+Adding shots on target improves the goals model by 0.0025 RPS (95% bootstrap CI 0.0003 to 0.0048). Both versions are still behind the bookmaker.
 
 ## Repository structure
 
@@ -34,9 +50,11 @@ Super-League/
 │   ├── data_checks.py        step 2: row counts, missing values, types, descriptive statistics
 │   ├── descriptive.py        step 2: per-season baseline and charts
 │   ├── elo.py                step 3: Elo model (Model A)
+│   ├── dixon_coles.py        step 4: Dixon–Coles goals model (Model B)
 │   └── metrics.py            shared functions: odds to probabilities, RPS
 ├── tests/
 │   ├── test_metrics.py       unit tests for src/metrics.py
+│   ├── test_dixon_coles.py   unit and no-leakage tests for src/dixon_coles.py
 │   └── test_dataset.py       validation tests for matches.csv
 └── results/                  tables, charts and reports written by the scripts
 ```
@@ -87,6 +105,7 @@ python src/load_data.py                    # 1. data/raw/ -> data/processed/matc
 python src/data_checks.py                  # 2. checks + descriptive statistics -> results/data_checks.txt
 python src/descriptive.py                  #    per-season tables and charts -> results/
 python src/elo.py                          # 3. Elo model, tuned on 2022/23-2024/25 -> results/elo_*.csv
+python src/dixon_coles.py                  # 4. Dixon–Coles model, same tuning seasons -> results/dc_*.csv
 python -m unittest discover -s tests -v    # unit and data-validation tests
 ```
 
