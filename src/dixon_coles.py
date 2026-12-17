@@ -22,8 +22,8 @@ Versions (the second independent variable of the project)
                  rate and blended with the goals model:
                      lam = (1 - w) * lam_goals + w * conversion * lam_shots_on_target
   goals + xG     the same blend with expected goals. It only runs when
-                 data/processed/matches.csv has home_xg and away_xg columns; the
-                 FootyStats data is licensed and kept locally (see README).
+                 data/private/matches_xg.csv exists (built by src/merge_xg.py from
+                 the FootyStats files); that data is licensed and kept locally (see README).
 
 The decay xi and the blend weight w are tuned with the same rolling origin as Elo:
 predict 2022/23 from 2021/22, predict 2023/24 from 2021/22-2022/23, and so on.
@@ -52,6 +52,7 @@ from metrics import rps  # noqa: E402
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 
 DATA = Path("data/processed/matches.csv")
+XG_DATA = Path("data/private/matches_xg.csv")   # matches.csv + home_xg/away_xg, local only
 OUT = Path("results")
 TEST_SEASON = "2025/26"
 MAX_GOALS = 10      # score grid 0..10 for each team; more than 10 goals never happens
@@ -228,13 +229,15 @@ def bootstrap_ci(diff, n=2000, seed=SEED):
 
 
 def main():
-    df = pd.read_csv(DATA, parse_dates=["date"]).sort_values(["date", "match_id"]).reset_index(drop=True)
+    source = XG_DATA if XG_DATA.exists() else DATA
+    print(f"Reading {source}")
+    df = pd.read_csv(source, parse_dates=["date"]).sort_values(["date", "match_id"]).reset_index(drop=True)
     seasons = sorted(df.season.unique())
     val_seasons = [s for s in seasons[1:] if s != TEST_SEASON]   # first season is warm-up only
     train = df[df.season != TEST_SEASON].reset_index(drop=True)  # the test season is never touched
     extras = [k for k, cols in INPUTS.items() if set(cols) <= set(df.columns)]
     if "xg" not in extras:
-        print("No home_xg / away_xg columns in matches.csv: the goals + xG version is skipped.")
+        print("No home_xg / away_xg columns: the goals + xG version is skipped (run src/merge_xg.py first).")
     val = train[train.season.isin(val_seasons)].set_index("match_id")
     print(f"Tuning on {', '.join(val_seasons)} ({len(val)} matches); {TEST_SEASON} stays locked.\n")
 

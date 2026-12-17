@@ -14,12 +14,12 @@ Literature, methods and variables: [`docs/midterm_revisions.md`](docs/midterm_re
 | 1 | Load and clean the data | `src/load_data.py` | Done |
 | 2 | Data checks and descriptive statistics | `src/data_checks.py`, `src/descriptive.py` | Done |
 | 3 | Model A: Elo ratings + ordered logit | `src/elo.py` | First version |
-| 4 | Model B: Dixon–Coles goals model with shots on target and xG | `src/dixon_coles.py` | First version (goals and goals + shots on target; xG once merged) |
+| 4 | Model B: Dixon–Coles goals model with shots on target and xG | `src/dixon_coles.py`, `src/merge_xg.py` | First version (goals and goals + shots on target; xG join ready, waiting for the FootyStats files) |
 | 5 | Model C: odds and model combined; final test on 2025/26 | – | Planned |
 
 ### Model B in short
 
-`src/dixon_coles.py` fits attack and defence strengths, home advantage and the low-score correction by weighted maximum likelihood, refitted before every round (calendar week) on earlier matches only. The time decay is tuned by grid search. The goals + shots on target version fits the same model to shots on target, converts expected shots on target to goals with the league's conversion rate, and blends them with the goals model at a tuned weight. The goals + xG version uses the same blend and runs automatically once `home_xg` and `away_xg` columns are in `data/processed/matches.csv`.
+`src/dixon_coles.py` fits attack and defence strengths, home advantage and the low-score correction by weighted maximum likelihood, refitted before every round (calendar week) on earlier matches only. The time decay is tuned by grid search. The goals + shots on target version fits the same model to shots on target, converts expected shots on target to goals with the league's conversion rate, and blends them with the goals model at a tuned weight. The goals + xG version uses the same blend and runs automatically once `src/merge_xg.py` has written `data/private/matches_xg.csv` (see [xG data](#xg-data-footystats)).
 
 Validation RPS on 2022/23–2024/25 (1,007 matches, lower is better):
 
@@ -51,10 +51,12 @@ Super-League/
 │   ├── descriptive.py        step 2: per-season baseline and charts
 │   ├── elo.py                step 3: Elo model (Model A)
 │   ├── dixon_coles.py        step 4: Dixon–Coles goals model (Model B)
+│   ├── merge_xg.py           step 4: join FootyStats xG onto matches.csv (local file only)
 │   └── metrics.py            shared functions: odds to probabilities, RPS
 ├── tests/
 │   ├── test_metrics.py       unit tests for src/metrics.py
 │   ├── test_dixon_coles.py   unit and no-leakage tests for src/dixon_coles.py
+│   ├── test_merge_xg.py      tests for src/merge_xg.py on a made-up FootyStats file
 │   └── test_dataset.py       validation tests for matches.csv
 └── results/                  tables, charts and reports written by the scripts
 ```
@@ -64,7 +66,7 @@ Super-League/
 | Source | What | Where |
 | --- | --- | --- |
 | [Football-Data.co.uk](https://www.football-data.co.uk/turkeym.php) (Turkey, T1) | Results, goals, shots, shots on target, Bet365 odds, best market odds | `data/raw/T1_2122.csv` … `data/raw/T1_2526.csv` |
-| [FootyStats](https://footystats.org/turkey/super-lig) | Expected goals (xG) per match | `data/raw/footystats/`: local only, because the data is licensed (`.gitignore` excludes it) |
+| [FootyStats](https://footystats.org/turkey/super-lig) | Expected goals (xG) per match | `data/raw/footystats/`: local only, because the data is licensed (`.gitignore` excludes it); joined by `src/merge_xg.py` into `data/private/matches_xg.csv` |
 
 - The raw files are never edited; all cleaning happens in `src/load_data.py`.
 - `data/processed/matches.csv` has one row per match: 1,693 matches after removing awarded results.
@@ -105,11 +107,28 @@ python src/load_data.py                    # 1. data/raw/ -> data/processed/matc
 python src/data_checks.py                  # 2. checks + descriptive statistics -> results/data_checks.txt
 python src/descriptive.py                  #    per-season tables and charts -> results/
 python src/elo.py                          # 3. Elo model, tuned on 2022/23-2024/25 -> results/elo_*.csv
-python src/dixon_coles.py                  # 4. Dixon–Coles model, same tuning seasons -> results/dc_*.csv
+python src/merge_xg.py                     # 4. (optional) FootyStats xG -> data/private/matches_xg.csv
+python src/dixon_coles.py                  #    Dixon–Coles model, same tuning seasons -> results/dc_*.csv
 python -m unittest discover -s tests -v    # unit and data-validation tests
 ```
 
 `src/data_checks.py` should report 1,693 matches in 5 seasons with all consistency checks passed, and the tests should all pass.
+
+## xG data (FootyStats)
+
+Expected goals come from [FootyStats](https://footystats.org/turkey/super-lig/datasets). Their CSV files need a paid account and are licensed, so they are never committed: `data/raw/footystats/` and `data/private/` are in `.gitignore`.
+
+1. Log in to FootyStats (Premium) and open **Turkey → Süper Lig → Datasets**.
+2. Download the **Matches CSV** for 2021/2022, 2022/2023, 2023/2024, 2024/2025 and 2025/2026 (5 files, 5 CSV credits). Leave the file names as they are.
+3. Put the 5 files in `data/raw/footystats/`.
+4. Run:
+
+   ```bash
+   python src/merge_xg.py       # writes data/private/matches_xg.csv and prints xG coverage per season
+   python src/dixon_coles.py    # now also tunes the goals + xG version
+   ```
+
+`src/merge_xg.py` matches each FootyStats row by season, home team and away team, then checks that the score agrees and the date is at most 2 days apart; a row that disagrees gets no xG and is listed. Team names that it does not recognise are printed: add them to `TEAM_ALIASES` in `src/merge_xg.py` and run it again. Rerun it whenever `src/load_data.py` rebuilds `matches.csv`. The 2025/26 xG values are joined like the rest but, as with every input, no setting is tuned on that season.
 
 ## Reproducibility
 
