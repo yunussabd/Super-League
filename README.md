@@ -129,7 +129,7 @@ The [API-Football](https://www.api-football.com) free plan gives 100 requests a 
 3. Run:
 
    ```bash
-   python src/fetch_apifootball.py --check    # ~6 requests: shows whether Süper Lig matches have xG
+   python src/fetch_apifootball.py --check    # ~8 requests: shows whether Süper Lig matches have xG in 2022-2024
    python src/fetch_apifootball.py           # downloads 2022-2024; rerun the next day if it stops at the daily limit
    python src/merge_xg.py --folder data/raw/apifootball
    python src/dixon_coles.py

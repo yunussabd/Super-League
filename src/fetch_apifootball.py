@@ -13,7 +13,7 @@ key, and put this line in a file called .env in the repository folder
     APIFOOTBALL_KEY=your-key-here
 
 Usage:
-    python src/fetch_apifootball.py --check     # about 6 requests: is xG there, which seasons are open?
+    python src/fetch_apifootball.py --check     # about 8 requests: does each free season have xG?
     python src/fetch_apifootball.py             # download 2022-2024; safe to stop and run again
     python src/fetch_apifootball.py --seasons 2022 2023 2024 2025
 
@@ -204,24 +204,32 @@ def download_statistics(client, season, fixtures):
     return stats
 
 
-def check(client):
-    """Spend about 6 requests to see what the plan gives for the Süper Lig."""
+def check(client, seasons=FREE_SEASONS):
+    """Spend about 8 requests to see whether Süper Lig matches have xG in each free season.
+
+    For every season it asks for statistics of the last two finished matches and prints
+    which statistic types come back, so "no statistics at all" and "statistics but
+    no expected_goals" can be told apart.
+    """
     status = client.get("status")
     acct = status.get("response") or {}
     if isinstance(acct, dict) and acct.get("requests"):
         print(f"Plan: {acct.get('subscription', {}).get('plan')}, requests today: "
               f"{acct['requests'].get('current')} of {acct['requests'].get('limit_day')}")
-    for season in [2021, 2025]:
-        body = client.get("fixtures", league=LEAGUE, season=season, round="Regular Season - 1")
-        print(f"Season {season}: {body.get('errors') or str(body.get('results')) + ' fixtures in round 1'}")
-    fixtures = season_fixtures(client, FREE_SEASONS[0])
-    print(f"Season {FREE_SEASONS[0]}: {len(fixtures)} fixtures")
-    done = [f for f in fixtures if f["fixture"]["status"]["short"] in FINISHED][:2]
-    for f in done:
-        body = client.get("fixtures/statistics", fixture=f["fixture"]["id"])
-        h, a = xg_from_statistics(body.get("response"), f["teams"]["home"]["id"])
-        print(f"  {f['teams']['home']['name']} - {f['teams']['away']['name']} "
-              f"{f['goals']['home']}-{f['goals']['away']}: xG {h} - {a}")
+    for season in seasons:
+        fixtures = season_fixtures(client, season)
+        done = [f for f in fixtures if f["fixture"]["status"]["short"] in FINISHED]
+        print(f"\nSeason {season}: {len(fixtures)} fixtures, {len(done)} finished")
+        for f in done[-2:]:                              # late-season matches
+            body = client.get("fixtures/statistics", fixture=f["fixture"]["id"])
+            stats = body.get("response") or []
+            types = sorted({s["type"] for team in stats for s in team.get("statistics", [])})
+            h, a = xg_from_statistics(stats, f["teams"]["home"]["id"])
+            print(f"  {f['teams']['home']['name']} - {f['teams']['away']['name']} "
+                  f"{f['goals']['home']}-{f['goals']['away']}: xG {h} - {a}")
+            print(f"    statistic types returned: {', '.join(types) if types else 'none'}")
+            if body.get("errors"):
+                print(f"    errors: {body['errors']}")
     print(f"\nUsed {client.used} requests.")
 
 
