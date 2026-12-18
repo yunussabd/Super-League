@@ -5,7 +5,7 @@ CS251 Integrative BCS Project I · Schiller International University, Heidelberg
 
 This project measures how close forecasting models built only on free public data come to bookmaker odds when predicting Süper Lig match results (home win, draw or away win), and whether they add information the odds miss. Every method forecasts the same matches and is scored with the Ranked Probability Score (RPS; lower is better). Seasons 2021/22–2024/25 are used to build and tune the models; 2025/26 is a locked test season, predicted once at the end.
 
-Literature, methods and variables: [`docs/midterm_revisions.md`](docs/midterm_revisions.md).
+Literature, methods and variables: [`docs/midterm_revisions.md`](docs/midterm_revisions.md). Qualitative add-on: [`docs/qualitative_week8.md`](docs/qualitative_week8.md).
 
 ## Status
 
@@ -41,7 +41,8 @@ Super-League/
 ├── .gitignore                keeps virtual environments, caches and licensed data out of Git
 ├── requirements.txt          exact package versions
 ├── docs/
-│   └── midterm_revisions.md  literature (6 sources), methods and variables
+│   ├── midterm_revisions.md  literature (6 sources), methods and variables
+│   └── qualitative_week8.md  qualitative add-on: design, sampling, questions
 ├── data/
 │   ├── raw/                  season files as downloaded, never edited
 │   └── processed/            matches.csv, built by src/load_data.py
@@ -72,6 +73,7 @@ Super-League/
 
 - The raw files are never edited; all cleaning happens in `src/load_data.py`.
 - `data/processed/matches.csv` has one row per match: 1,692 matches after removing 30 awarded results (29 in 2022/23 and İstanbulspor–Trabzonspor on 19 December 2023).
+- xG: the API-Football free plan has xG for 2023/24 and 2024/25 only (2022/23 values are empty; 2021/22 and 2025/26 are not in the free plan). The files stay local and git-ignored.
 - Known gaps in the current copy: Bet365 closing odds are empty, and 28 matches of 2024/25 are missing. Both will be fixed by downloading the original files from Football-Data.co.uk.
 
 ## Setup
@@ -149,6 +151,7 @@ The [API-Football](https://www.api-football.com) free plan gives 100 requests a 
 
 - Raw data stays as downloaded; every change happens in code.
 - No setting is chosen with 2025/26 data; that season is predicted once, at the end.
+- 2025/26 summary statistics were viewed; no model settings were chosen with 2025/26.
 - Random steps use a fixed seed (42).
 - `requirements.txt` pins the exact package versions.
 

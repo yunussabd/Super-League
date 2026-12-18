@@ -49,7 +49,7 @@ The study is quantitative and uses secondary, observational data: 1,692 Süper L
 | Match result: home win, draw or away win | `result` | Ordinal | **Dependent variable**: what every method predicts |
 | Goals scored | `home_goals`, `away_goals` | Ratio | Dependent variable of the goals model (Model B); earlier matches' goals become inputs |
 | Shots, shots on target | `home_shots`, `away_shots`, `home_sot`, `away_sot` | Ratio | **Independent variable**: each team's averages over earlier matches |
-| Expected goals (xG) | FootyStats match files, kept locally in `data/raw/footystats/` | Ratio | **Independent variable**: each team's averages over earlier matches |
+| Expected goals (xG) | API-Football free plan, kept locally in `data/raw/apifootball/` and joined into `data/private/matches_xg.csv` (see 2.5) | Ratio | **Independent variable**: each team's averages over earlier matches |
 | Elo rating difference | computed by `src/elo.py` from earlier results | Interval | **Independent variable** of Model A |
 | Home team, away team | `home`, `away` | Nominal | Identifies the teams; gives the home-advantage term |
 | Bet365 odds and fair probabilities | `b365_h`, `b365_d`, `b365_a` → `p_home`, `p_draw`, `p_away` | Ratio | Benchmark forecast; also an input of the combined model (Model C) |
@@ -94,3 +94,4 @@ Every independent variable is built only from matches played **before** kick-off
 - 2024/25 is missing 28 matches in the current copy; downloading the original files from Football-Data.co.uk will fix both gaps.
 - 29 awarded results in 2022/23 are removed (two clubs withdrew after the February 2023 earthquake).
 - One match, İstanbulspor vs Trabzonspor on 19 December 2023, has no shot statistics; its 0–3 score was awarded after the match was abandoned, so it is dropped in `src/load_data.py` (1,692 matches remain).
+- xG comes from the API-Football free plan, which has values for 2023/24 and 2024/25 only. 2022/23 has the xG field but every value is empty, and 2021/22 and 2025/26 are not in the free plan. The xG comparison therefore covers 2023/24 and 2024/25 of the validation seasons, and the 2025/26 test season has no xG. The files are licensed, so they stay on my computer and are excluded from Git (`.gitignore`).
