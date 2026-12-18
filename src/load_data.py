@@ -52,6 +52,13 @@ NUMERIC = [c for c in COLUMNS.values() if c not in ("date", "home", "away", "res
 ODDS = ["b365_h", "b365_d", "b365_a"]
 ALL_ODDS = ODDS + ["b365c_h", "b365c_d", "b365c_a", "max_h", "max_d", "max_a"]
 
+# Awarded results that the "no odds + 3-0" rule cannot catch, because the match
+# kicked off (so odds exist) and was abandoned. (date, home, away) as in the raw files.
+AWARDED = [
+    # abandoned in the 2nd half and awarded 0-3; the file has odds but no shot statistics
+    ("2023-12-19", "Istanbulspor", "Trabzonspor"),
+]
+
 
 def season_label(season):
     """'2122' -> '2021/22'"""
@@ -109,8 +116,11 @@ def clean(df):
     score_3_0 = ((df["home_goals"] == 3) & (df["away_goals"] == 0)) | (
         (df["home_goals"] == 0) & (df["away_goals"] == 3)
     )
-    forfeits = df[no_odds & score_3_0]
-    df = df[~(no_odds & score_3_0)]
+    keys = list(zip(df["date"].dt.strftime("%Y-%m-%d"), df["home"], df["away"]))
+    listed = pd.Series([k in AWARDED for k in keys], index=df.index)
+    awarded = (no_odds & score_3_0) | listed
+    forfeits = df[awarded]
+    df = df[~awarded]
 
     # keep only valid results
     valid = df["result"].isin(["H", "D", "A"])

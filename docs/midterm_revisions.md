@@ -40,7 +40,7 @@ Six peer-reviewed journal articles, in the order the field developed. Each entry
 
 ### 2.1 Design
 
-The study is quantitative and uses secondary, observational data: 1,693 Süper Lig matches from 2021/22 to 2025/26. It is a **within-subjects computational experiment**: every forecasting method predicts exactly the same matches, so each match acts as its own control, and methods are compared with paired tests. Models are built and tuned on 2021/22–2024/25 only; 2025/26 is a locked test season, predicted once at the end.
+The study is quantitative and uses secondary, observational data: 1,692 Süper Lig matches from 2021/22 to 2025/26. It is a **within-subjects computational experiment**: every forecasting method predicts exactly the same matches, so each match acts as its own control, and methods are compared with paired tests. Models are built and tuned on 2021/22–2024/25 only; 2025/26 is a locked test season, predicted once at the end.
 
 ### 2.2 Variables in the dataset
 
@@ -93,4 +93,4 @@ Every independent variable is built only from matches played **before** kick-off
 - Bet365 closing odds are empty in the current copy of the data, so the benchmark uses the odds recorded before each round.
 - 2024/25 is missing 28 matches in the current copy; downloading the original files from Football-Data.co.uk will fix both gaps.
 - 29 awarded results in 2022/23 are removed (two clubs withdrew after the February 2023 earthquake).
-- One match, İstanbulspor vs Trabzonspor on 19 December 2023, has no shot statistics; its 0–3 score was awarded after the match was abandoned, so it will be dropped before modelling.
+- One match, İstanbulspor vs Trabzonspor on 19 December 2023, has no shot statistics; its 0–3 score was awarded after the match was abandoned, so it is dropped in `src/load_data.py` (1,692 matches remain).
