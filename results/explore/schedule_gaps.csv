@@ -1,0 +1,6 @@
+season,teams,matches,full_schedule,missing,reason
+2021/22,20,380,380,0,
+2022/23,19,313,342,29,Hatayspor and Gaziantep withdrew after the February 2023 earthquake; their 29 remaining matches were awarded 3-0 and are removed by load_data.py
+2023/24,20,379,380,1,İstanbulspor–Trabzonspor (19 Dec 2023) was abandoned and awarded; removed
+2024/25,19,314,342,28,28 matches missing from the copy of the season file in data/raw/
+2025/26,18,306,306,0,
