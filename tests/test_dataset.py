@@ -38,6 +38,15 @@ class TestMatchTable(unittest.TestCase):
         gaps = self.df[KEY].isna().sum()
         self.assertEqual(int(gaps.sum()), 0, f"missing values: {gaps[gaps > 0].to_dict()}")
 
+    def test_no_missing_shot_statistics(self):
+        shots = ["home_shots", "away_shots", "home_sot", "away_sot"]
+        gaps = self.df[shots].isna().sum()
+        self.assertEqual(int(gaps.sum()), 0, f"missing shot values: {gaps[gaps > 0].to_dict()}")
+
+    def test_awarded_results_are_removed(self):
+        awarded = (self.df.date == "2023-12-19") & (self.df.home == "Istanbulspor") & (self.df.away == "Trabzonspor")
+        self.assertFalse(awarded.any(), "the awarded Istanbulspor-Trabzonspor match is still in the table")
+
     def test_result_agrees_with_goals(self):
         hg, ag = self.df.home_goals, self.df.away_goals
         expected = np.select([hg > ag, hg == ag], ["H", "D"], "A")

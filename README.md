@@ -21,17 +21,17 @@ Literature, methods and variables: [`docs/midterm_revisions.md`](docs/midterm_re
 
 `src/dixon_coles.py` fits attack and defence strengths, home advantage and the low-score correction by weighted maximum likelihood, refitted before every round (calendar week) on earlier matches only. The time decay is tuned by grid search. The goals + shots on target version fits the same model to shots on target, converts expected shots on target to goals with the league's conversion rate, and blends them with the goals model at a tuned weight. The goals + xG version uses the same blend and runs automatically once `src/merge_xg.py` has written `data/private/matches_xg.csv` (see [xG data](#xg-data)).
 
-Validation RPS on 2022/23–2024/25 (1,007 matches, lower is better):
+Validation RPS on 2022/23–2024/25 (1,006 matches, lower is better):
 
 | Method | RPS |
 | --- | --- |
-| Bookmaker (Bet365) | 0.1891 |
-| Model A: Elo | 0.1959 |
-| Model B: goals + shots on target | 0.1974 |
-| Model B: goals only | 0.1999 |
-| Naive | 0.2277 |
+| Bookmaker (Bet365) | 0.1892 |
+| Model A: Elo | 0.1960 |
+| Model B: goals + shots on target | 0.1976 |
+| Model B: goals only | 0.2001 |
+| Naive | 0.2276 |
 
-Adding shots on target improves the goals model by 0.0025 RPS (95% bootstrap CI 0.0003 to 0.0048). Both versions are still behind the bookmaker.
+Adding shots on target improves the goals model by 0.0025 RPS (95% bootstrap CI 0.0003 to 0.0049). Both versions are still behind the bookmaker.
 
 ## Repository structure
 
@@ -71,7 +71,7 @@ Super-League/
 | [API-Football](https://www.api-football.com) (free plan) or [FootyStats](https://footystats.org/turkey/super-lig) | Expected goals (xG) per match | `data/raw/apifootball/` or `data/raw/footystats/`: local only, because the data is licensed (`.gitignore` excludes it); joined by `src/merge_xg.py` into `data/private/matches_xg.csv` |
 
 - The raw files are never edited; all cleaning happens in `src/load_data.py`.
-- `data/processed/matches.csv` has one row per match: 1,693 matches after removing awarded results.
+- `data/processed/matches.csv` has one row per match: 1,692 matches after removing 30 awarded results (29 in 2022/23 and İstanbulspor–Trabzonspor on 19 December 2023).
 - Known gaps in the current copy: Bet365 closing odds are empty, and 28 matches of 2024/25 are missing. Both will be fixed by downloading the original files from Football-Data.co.uk.
 
 ## Setup
@@ -114,7 +114,7 @@ python src/dixon_coles.py                  #    Dixon–Coles model, same tuning
 python -m unittest discover -s tests -v    # unit and data-validation tests
 ```
 
-`src/data_checks.py` should report 1,693 matches in 5 seasons with all consistency checks passed, and the tests should all pass.
+`src/data_checks.py` should report 1,692 matches in 5 seasons with all consistency checks passed, and the tests should all pass.
 
 ## xG data
 
