@@ -12,7 +12,7 @@ Literature, methods and variables: [`docs/midterm_revisions.md`](docs/midterm_re
 | Step | What | Script | Status |
 | --- | --- | --- | --- |
 | 1 | Load and clean the data | `src/load_data.py` | Done |
-| 2 | Data checks and descriptive statistics | `src/data_checks.py`, `src/descriptive.py` | Done |
+| 2 | Data checks, descriptive statistics and data exploration (Week 9) | `src/data_checks.py`, `src/descriptive.py`, `src/explore.py` | Done; report draft in [`docs/week9_data_exploration.md`](docs/week9_data_exploration.md) |
 | 3 | Model A: Elo ratings + ordered logit | `src/elo.py` | First version |
 | 4 | Model B: Dixon–Coles goals model with shots on target and xG | `src/dixon_coles.py`, `src/merge_xg.py` | First version (goals and goals + shots on target; xG join ready, waiting for the xG files) |
 | 5 | Model C: odds and model combined; final test on 2025/26 | – | Planned |
@@ -42,7 +42,8 @@ Super-League/
 ├── requirements.txt          exact package versions
 ├── docs/
 │   ├── midterm_revisions.md  literature (6 sources), methods and variables
-│   └── qualitative_week8.md  qualitative add-on: design, sampling, questions
+│   ├── qualitative_week8.md  qualitative add-on: design, sampling, questions
+│   └── week9_data_exploration.md  draft report paragraphs on data quality and statistics
 ├── data/
 │   ├── raw/                  season files as downloaded, never edited
 │   └── processed/            matches.csv, built by src/load_data.py
@@ -50,6 +51,7 @@ Super-League/
 │   ├── load_data.py          step 1: clean the raw files into one table
 │   ├── data_checks.py        step 2: row counts, missing values, types, descriptive statistics
 │   ├── descriptive.py        step 2: per-season baseline and charts
+│   ├── explore.py            step 2: missing values, statistics (mean, std, mode...), exploration charts
 │   ├── elo.py                step 3: Elo model (Model A)
 │   ├── dixon_coles.py        step 4: Dixon–Coles goals model (Model B)
 │   ├── fetch_apifootball.py  step 4: download free xG from API-Football (local files only)
@@ -57,6 +59,7 @@ Super-League/
 │   └── metrics.py            shared functions: odds to probabilities, RPS
 ├── tests/
 │   ├── test_metrics.py       unit tests for src/metrics.py
+│   ├── test_explore.py       tests for src/explore.py on a made-up match table
 │   ├── test_dixon_coles.py   unit and no-leakage tests for src/dixon_coles.py
 │   ├── test_merge_xg.py      tests for src/merge_xg.py on a made-up FootyStats file
 │   ├── test_fetch_apifootball.py  tests for src/fetch_apifootball.py with made-up API answers
@@ -110,6 +113,7 @@ From the repository folder, with the virtual environment active:
 python src/load_data.py                    # 1. data/raw/ -> data/processed/matches.csv
 python src/data_checks.py                  # 2. checks + descriptive statistics -> results/data_checks.txt
 python src/descriptive.py                  #    per-season tables and charts -> results/
+python src/explore.py                      #    Week 9: missing values, statistics, exploration charts -> results/explore/
 python src/elo.py                          # 3. Elo model, tuned on 2022/23-2024/25 -> results/elo_*.csv
 python src/merge_xg.py                     # 4. (optional) xG files -> data/private/matches_xg.csv (see "xG data")
 python src/dixon_coles.py                  #    Dixon–Coles model, same tuning seasons -> results/dc_*.csv
