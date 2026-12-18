@@ -157,7 +157,7 @@ Status key: ✅ ready in repo · 🟡 partly there · ❌ still to do
 
 | Requirement | In repo? |
 | --- | --- |
-| Public GitHub repo | 🟡 check repo visibility before submission |
+| Public GitHub repo | ✅ (public as of 18 Dec 2026) |
 | `README.md` with exact setup + run commands | ✅ |
 | `.gitignore` | ✅ |
 | `requirements.txt` (pinned) | ✅ |
