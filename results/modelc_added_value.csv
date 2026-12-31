@@ -1,0 +1,7 @@
+form,added,matches,lr,df,p_value
+probabilities,elo,1006,3.4767,2,0.1758
+probabilities,dc_sot,1006,2.354,2,0.3082
+probabilities,elo+dc_sot,1006,4.498,4,0.3428
+log-odds,elo,1006,1.2513,1,0.2633
+log-odds,dc_sot,1006,3.5091,1,0.061
+log-odds,elo+dc_sot,1006,3.588,2,0.1663
